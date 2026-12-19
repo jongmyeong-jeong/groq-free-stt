@@ -10,8 +10,8 @@ from pathlib import Path
 
 class QuotaLedger:
     # Rolling windows avoid assuming Groq's unpublished reset algorithm.
-    LIMITS = ((60, 20, None), (86400, 2000, None),
-              (3600, None, 7200), (86400, None, 28800))
+    LIMITS = ((60, 10, None), (86400, 100, None),
+              (3600, None, 1800), (86400, None, 7200))
 
     def __init__(self, path, clock=time.time):
         self.path = Path(path)
@@ -19,7 +19,7 @@ class QuotaLedger:
         self.events = json.loads(self.path.read_text()) if self.path.exists() else []
 
     def reserve(self, duration):
-        if not math.isfinite(duration) or duration <= 0 or duration > 7200:
+        if not math.isfinite(duration) or duration <= 0 or duration > 1800:
             raise ValueError('invalid audio duration')
         now = self.clock()
         seconds = max(10, math.ceil(duration))
